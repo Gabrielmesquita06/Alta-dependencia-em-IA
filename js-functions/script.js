@@ -84,11 +84,13 @@ export async function SubmitForm(formData){
 
     let response;
     if (userexists) {
-        // Usuário já existe: atualiza respostas, nível e rotina, sem criar outro registro
+        // Usuário já existe: atualiza respostas, nível e rotina, sem criar outro registro.
+        // O progresso recomeça do dia 1, porque o nível novo tem outra lista de exercícios.
         response = await request(`${users}/${savedUserId}`, 'PATCH', {
             form_answers: user_object.form_answers,
             level: user_object.level,
-            routine: user_object.routine
+            routine: user_object.routine,
+            progress: user_object.progress
         });
     } else {
         response = await request(users, 'POST', user_object);
@@ -122,7 +124,7 @@ export async function getUserExercises(userId) {
         let exercise = allExercises[level];
         return exercise;
     } catch (error) {
-        throw new Error('Erro ao buscar exercícios do usuário');
+        throw new Error('Erro ao buscar exercícios do usuário', { cause: error });
     }
 }
 
@@ -139,6 +141,8 @@ export function podeFazerHoje(progress) {
     return hoje > progress.last_submit_date;
 }
 
+// quizAnswers: [{ questionId, letter, correct }, ...]
+// Também guarda o resultado do dia em progress.results: { day, date, hits, total }
 export async function submitQuizAnswers(userId, quizAnswers) {
     let userExists = await checkUserExists(userId);
     if (!userExists) {
@@ -146,12 +150,19 @@ export async function submitQuizAnswers(userId, quizAnswers) {
     }
     const userdata = await GetUserData(userId);
     const hoje = new Date().toLocaleDateString("sv-SE"); // "AAAA-MM-DD" no horário local
+    const resultadoDoDia = {
+        day: userdata.progress.day,
+        date: hoje,
+        hits: quizAnswers.filter(r => r.correct).length,
+        total: quizAnswers.length
+    };
     const objectToUpdate = {
         progress : {
         ...userdata.progress,
         day : userdata.progress.day + 1,
         last_submit_date : hoje,
-        quiz_answers: [...userdata.progress.quiz_answers]
+        quiz_answers: [...userdata.progress.quiz_answers],
+        results: [...(userdata.progress.results || []), resultadoDoDia]
     }};
     for (let i = 0; i < quizAnswers.length; i++) {
     objectToUpdate.progress.quiz_answers.push(quizAnswers[i]);
@@ -177,13 +188,23 @@ export function getUserID(){
     return localStorage.getItem('userId');
 }
 
+// Último resultado de lição que ainda não recebeu feedback (ou null se não houver)
+export function feedbackPendente(progress) {
+    const results = progress.results || [];
+    const ultimo = results[results.length - 1];
+    if (!ultimo) return null;
+    const jaEnviado = (progress.feedback || []).some(f => f.day === ultimo.day);
+    return jaEnviado ? null : ultimo;
+}
+
+// feedback: { day, date, mood, goal, comment }
 export async function SubimitUserFeedback(feedback, UserId) {
     const userdata = await request(`${users}/${UserId}`);
     const progress = userdata.progress;
-    const objectToUpdate = 
+    const objectToUpdate =
     { progress : {
         ...progress,
-        feedback : [...progress.feedback]
+        feedback : [...(progress.feedback || [])]
     }};
     objectToUpdate.progress.feedback.push(feedback);
     try
@@ -208,7 +229,6 @@ export async function SubmitUserRoutine(routine) {
         hoursNoIA = 2;
     }
     const objectToUpdate = {
-        ...userdata,
         routine: {
             time_without_IA: hoursNoIA,
             time_no_IA_start: routine.time_no_IA_start,
@@ -227,10 +247,12 @@ export async function SubmitUserRoutine(routine) {
 export async function getDashboardData(){
     const savedUserId = localStorage.getItem('userId');
     const userexists = savedUserId ? await checkUserExists(savedUserId) : false;
-    const userdata = await request(`${users}/${savedUserId}`);
     if (!userexists) {
+        // Sem usuário salvo (ou apagado do banco): volta para o formulário
         window.location.replace("/form/index.html");
-}
+        return null;
+    }
+    const userdata = await request(`${users}/${savedUserId}`);
 // getUserExercises devolve a LISTA de exercicios do nivel do usuario (todos os dias)
 const userExercises = await getUserExercises(savedUserId);
 const objecttoReturn = {

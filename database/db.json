@@ -1759,6 +1759,9 @@
     "low-level": [
       {
         "id": "low-1",
+        "day": 1,
+        "category": "Raciocínio lógico",
+        "tip": "Siga a cadeia: se X está em A e todo A está em B, onde X está?",
         "question": "Se todos os elementos do grupo A pertencem ao grupo B e X pertence a A, o que podemos concluir?",
         "alternates": [
           {
@@ -1778,6 +1781,9 @@
       },
       {
         "id": "low-2",
+        "day": 1,
+        "category": "Raciocínio lógico",
+        "tip": "Lembre que correlação não é o mesmo que causalidade.",
         "question": "Um estudo encontrou uma associação entre dois fatores. Isso, por si só, demonstra que um causa o outro?",
         "alternates": [
           {

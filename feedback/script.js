@@ -1,0 +1,112 @@
+import { getUserID, GetUserData, feedbackPendente, SubimitUserFeedback } from "../js-functions/script.js";
+
+const form = document.getElementById("FeedbackForm");
+const aviso = document.getElementById("aviso");
+const botaoEnviar = form.querySelector('button[type="submit"]');
+
+// Opções das perguntas. "value" é o que vai para o banco.
+const opcoesHumor = [
+    { value: 1, text: "Muito difícil" },
+    { value: 2, text: "Difícil" },
+    { value: 3, text: "Normal" },
+    { value: 4, text: "Fácil" },
+    { value: 5, text: "Muito fácil" }
+];
+const opcoesMeta = [
+    { value: "yes", text: "Sim, cumpri" },
+    { value: "partial", text: "Em parte" },
+    { value: "no", text: "Não cumpri" }
+];
+
+// Mostra uma mensagem no lugar do formulário, com um botão de próximo passo
+function mostrarAviso(texto, link, textoLink) {
+    aviso.innerHTML = `<p class="text-dark mb-3">${texto}</p>
+        <a href="${link}" class="btn bg-blue text-white fw-bold align-self-start">${textoLink}</a>`;
+    aviso.classList.add("d-flex", "flex-column");
+    aviso.hidden = false;
+    form.hidden = true;
+}
+
+// Cria os botões de opção (radio) dentro de um container
+function criarOpcoes(containerId, nome, opcoes) {
+    const container = document.getElementById(containerId);
+    for (let i = 0; i < opcoes.length; i++) {
+        container.innerHTML += `
+            <input type="radio" class="btn-check" name="${nome}" id="${nome}${i}" value="${opcoes[i].value}" required>
+            <label class="btn btn-outline-primary" for="${nome}${i}">${opcoes[i].text}</label>`;
+    }
+}
+
+// Mensagem de acordo com a porcentagem de acertos
+function mensagemDaNota(acertos, total) {
+    const pct = total ? acertos / total : 0;
+    if (pct >= 0.8) return "Excelente! Seu raciocínio está afiado.";
+    if (pct >= 0.5) return "Bom trabalho! Cada erro é uma chance de aprender.";
+    return "Dia difícil, e tudo bem. O importante é ter tentado sozinho.";
+}
+
+// 1. Descobre o usuário e qual lição está sem feedback
+const userId = getUserID();
+let pendente = null;
+
+if (!userId) {
+    window.location.replace("/form/index.html");
+} else {
+    try {
+        const userdata = await GetUserData(userId);
+        pendente = feedbackPendente(userdata.progress);
+
+        if (!pendente) {
+            mostrarAviso("Não há feedback pendente. Faça a lição do dia para registrar como foi.",
+                "../user_dashboard/index.html", "Ir para o painel");
+        } else {
+            // 2. Preenche o resumo e as perguntas
+            document.getElementById("diaConcluido").textContent = pendente.day;
+            document.getElementById("notaDia").textContent = `${pendente.hits}/${pendente.total}`;
+            document.getElementById("mensagemNota").textContent = mensagemDaNota(pendente.hits, pendente.total);
+            document.getElementById("metaHoras").textContent = userdata.routine.time_without_IA ?? "-";
+            document.getElementById("metaInicio").textContent = userdata.routine.time_no_IA_start ?? "--:--";
+            document.getElementById("metaFim").textContent = userdata.routine.time_no_IA_end ?? "--:--";
+            criarOpcoes("opcoesHumor", "humor", opcoesHumor);
+            criarOpcoes("opcoesMeta", "meta", opcoesMeta);
+            form.hidden = false;
+        }
+    } catch (error) {
+        console.error(error);
+        mostrarAviso("Não foi possível carregar seus dados.", "../user_dashboard/index.html", "Voltar ao painel");
+    }
+}
+
+// 3. Envio do feedback
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const humor = form.querySelector('input[name="humor"]:checked');
+    const meta = form.querySelector('input[name="meta"]:checked');
+    if (!humor || !meta) {
+        alert("Responda as perguntas 1 e 2 antes de enviar.");
+        return;
+    }
+
+    botaoEnviar.disabled = true;
+    botaoEnviar.textContent = "Enviando...";
+
+    const feedback = {
+        day: pendente.day,
+        date: new Date().toLocaleDateString("sv-SE"),
+        mood: Number(humor.value),
+        goal: meta.value,
+        comment: document.getElementById("comentario").value.trim()
+    };
+
+    try {
+        await SubimitUserFeedback(feedback, userId);
+        mostrarAviso("Feedback enviado! Obrigado. Sua próxima lição fica disponível amanhã.",
+            "../user_dashboard/index.html", "Voltar ao painel");
+    } catch (error) {
+        console.error(error);
+        alert("Erro ao enviar o feedback");
+        botaoEnviar.disabled = false;
+        botaoEnviar.textContent = "Enviar feedback";
+    }
+});

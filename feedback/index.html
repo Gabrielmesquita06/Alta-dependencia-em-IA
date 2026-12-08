@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Use Mind - Feedback do dia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <header class="d-flex align-items-center justify-content-center mb-4"
+        style="background-color: #0a5e7a; height: 80px;">
+      <a href="../main/index.html"><img src="../icons/logo.png" alt="Logo" height="80"></a>
+    </header>
+
+    <div class="container pb-5">
+        <div class="feedback-wrapper mx-auto">
+
+            <!-- Cabeçalho -->
+            <div class="text-white p-4 rounded-top">
+                <h1 class="fs-3 mb-2">Feedback do dia</h1>
+                <p class="mb-0 opacity-75">Conte como foi o seu dia longe da IA. Leva menos de um minuto.</p>
+            </div>
+
+            <!-- Mensagens de estado (sem usuário, nada pendente, erro) -->
+            <div id="aviso" class="card border-light shadow-sm p-4" hidden></div>
+
+            <!-- Corpo: preenchido e exibido pelo script.js -->
+            <form id="FeedbackForm" class="d-flex flex-column gap-4" hidden>
+
+                <!-- Resumo da lição que acabou de ser feita -->
+                <div class="card border-light shadow-sm">
+                    <div class="card-body p-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                        <div class="resumo-nota" id="notaDia">-/-</div>
+                        <div>
+                            <p class="fw-semibold text-dark mb-1">Dia <span id="diaConcluido">-</span> concluído</p>
+                            <p class="text-secondary mb-0" id="mensagemNota"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pergunta 1: como foi -->
+                <div class="card border-light shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fs-6 fw-semibold text-dark mb-3">1. Como foi resolver os exercícios sem IA?</h5>
+                        <div class="d-flex flex-wrap gap-2" id="opcoesHumor"></div>
+                    </div>
+                </div>
+
+                <!-- Pergunta 2: meta de horas sem IA -->
+                <div class="card border-light shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fs-6 fw-semibold text-dark mb-3">
+                            2. Você cumpriu sua meta de <span id="metaHoras">-</span> h sem IA
+                            (<span id="metaInicio">--:--</span> às <span id="metaFim">--:--</span>)?
+                        </h5>
+                        <div class="d-flex flex-wrap gap-2" id="opcoesMeta"></div>
+                    </div>
+                </div>
+
+                <!-- Pergunta 3: comentário livre (opcional) -->
+                <div class="card border-light shadow-sm">
+                    <div class="card-body p-4">
+                        <label for="comentario" class="card-title fs-6 fw-semibold text-dark mb-3">
+                            3. Quer registrar algo sobre o dia? <span class="text-secondary fw-normal">(opcional)</span>
+                        </label>
+                        <textarea id="comentario" class="form-control" rows="3" maxlength="500"
+                            placeholder="Ex.: senti vontade de usar a IA no exercício de memória, mas consegui resolver sozinho."></textarea>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn bg-blue text-white fw-bold px-4">Enviar feedback</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  </body>
+</html>

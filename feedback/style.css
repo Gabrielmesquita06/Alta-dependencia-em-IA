@@ -1,0 +1,35 @@
+body {
+    background-color: rgb(4, 23, 53);
+}
+
+.bg-blue {
+    background-color: #086bff;
+}
+
+.btn.bg-blue:hover {
+    background-color: #0558d1;
+    color: #fff;
+}
+
+.feedback-wrapper {
+    max-width: 800px;
+}
+
+/* Caixa com a nota do dia (ex.: 9/12) */
+.resumo-nota {
+    min-width: 110px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: #0b1f3f;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Opções marcadas (botões do tipo btn-check) ficam azuis */
+.btn-check:checked + .btn-outline-primary {
+    background-color: #086bff;
+    border-color: #086bff;
+    color: #fff;
+}

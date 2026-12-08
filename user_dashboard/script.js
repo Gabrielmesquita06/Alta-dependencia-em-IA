@@ -1,4 +1,4 @@
-import {getDashboardData, podeFazerHoje} from '../js-functions/script.js';
+import {getDashboardData, podeFazerHoje, feedbackPendente} from '../js-functions/script.js';
 const userdata = await getDashboardData();
 const textoProgresso = document.getElementById("textoProgresso");
 const barraProgresso = document.getElementById("barraProgresso");
@@ -10,6 +10,15 @@ const rotinaInicio = document.getElementById("horarioInicio");
 const rotinaFim = document.getElementById("horarioFim");
 const horaSemIA = document.getElementById("horasSemIA");
 const quantidadeExercicios = document.getElementById("QuantidadeExercicios");
+// Adiciona o botão "Enviar feedback do dia X" se alguma lição ficou sem feedback
+function botaoFeedbackPendente(progress) {
+    const pendente = feedbackPendente(progress);
+    if (!pendente) return;
+    listaExercicios.innerHTML += `<div class="col-12">
+        <a href="../feedback/index.html" class="btn btn-warning fw-bold w-100">Enviar feedback do dia ${pendente.day}</a>
+    </div>`;
+}
+
 function PreencherDashboard() {
     const progress = userdata.userprogress;
     const nivelUsuario = (userdata.level === "critical" ? "Crítico" : (userdata.level === "attention" ? "Atenção" : "Controlado"));
@@ -30,10 +39,11 @@ function PreencherDashboard() {
 
     nivel.textContent = nivelUsuario;
     diaAtualBadge.textContent = Math.min(diaAtual, totalDias);
-    rotinaInicio.textContent = userdata.routine_start;
-    rotinaFim.textContent = userdata.routine_end;
-    horaSemIA.textContent = userdata.time_without_IA;
-    quantidadeExercicios.textContent = exerciciosDoDia.length;
+    // Usuários antigos podem estar sem rotina salva: mostra um traço em vez de "null"
+    rotinaInicio.textContent = userdata.routine_start ?? "--:--";
+    rotinaFim.textContent = userdata.routine_end ?? "--:--";
+    horaSemIA.textContent = userdata.time_without_IA ?? "-";
+    quantidadeExercicios.textContent = exerciciosDoDia.length > 0 ? exerciciosDoDia.length : "-";
 
     textoProgresso.textContent = `${concluidos} de ${totalDias} dias concluídos`;
 
@@ -62,6 +72,9 @@ function PreencherDashboard() {
         </div>`;
         }
 
+        // Fez a lição, mas ainda não contou como foi o dia: botão de feedback
+        botaoFeedbackPendente(progress);
+
         // Um único botão para a lição do dia (e não um por card)
         if (podeFazerHoje(progress)) {
             listaExercicios.innerHTML += `<div class="col-12">
@@ -83,8 +96,9 @@ function PreencherDashboard() {
                 </div>
             </div>
         </div>`;
+        botaoFeedbackPendente(progress);
     }
     barraProgresso.style.width = `${(concluidos / totalDias) * 100}%`;
     barraProgresso.textContent = `${Math.round((concluidos / totalDias) * 100)}%`;
 }
-PreencherDashboard();
+if (userdata) PreencherDashboard();

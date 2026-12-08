@@ -1,4 +1,4 @@
-import { getUserID, getTodayExercises, submitQuizAnswers, GetUserData, podeFazerHoje } from "../js-functions/script.js";
+import { getUserID, getTodayExercises, submitQuizAnswers, GetUserData, podeFazerHoje, feedbackPendente } from "../js-functions/script.js";
 
 const form = document.getElementById("ExercisesForm");
 const container = document.getElementById("exercises");
@@ -21,8 +21,12 @@ if (userId) {
         const userdata = await GetUserData(userId);
         if (!podeFazerHoje(userdata.progress)) {
             bloqueado = true;
-            container.innerHTML = `<p class="text-dark">Você já fez o exercício de hoje. Volte amanhã!</p>
-                <a href="../user_dashboard/index.html" class="btn bg-blue text-white fw-bold">Voltar ao painel</a>`;
+            // Se ainda falta o feedback do dia, o próximo passo é ele
+            const proximo = feedbackPendente(userdata.progress)
+                ? `<a href="../feedback/index.html" class="btn bg-blue text-white fw-bold">Enviar feedback do dia</a>`
+                : `<a href="../user_dashboard/index.html" class="btn bg-blue text-white fw-bold">Voltar ao painel</a>`;
+            container.innerHTML = `<p class="text-white">Você já fez o exercício de hoje. Volte amanhã!</p>
+                ${proximo}`;
             botaoEnviar.hidden = true;
         } else {
             exercicios = await getTodayExercises(userId);
@@ -58,9 +62,15 @@ for (let i = 0; i < exercicios.length; i++) {
                     </div>`;
     }
 
+    // Dica opcional (campo "tip" do JSON), escondida até o usuário abrir
+    const dica = exercicios[i].tip
+        ? `<details class="mt-3 text-secondary small"><summary role="button">Ver dica</summary>${exercicios[i].tip}</details>`
+        : "";
+
     // Espaço onde vai aparecer "Correto" ou "Errado" depois do envio
     html += `
                 </div>
+                ${dica}
                 <p id="feedback${i}" class="mt-3 mb-0 fw-semibold"></p>
             </div>
         </div>`;
@@ -91,7 +101,8 @@ form.addEventListener("submit", async (event) => {
 
         // Compara com a resposta certa que está no JSON
         const feedback = document.getElementById(`feedback${i}`);
-        if (letraMarcada === exercicios[i].correct_awnser) {
+        const acertou = letraMarcada === exercicios[i].correct_awnser;
+        if (acertou) {
             acertos++;
             feedback.textContent = "Correto!";
             feedback.className = "mt-3 mb-0 fw-semibold text-success";
@@ -102,7 +113,8 @@ form.addEventListener("submit", async (event) => {
 
         respostas.push({
             questionId: exercicios[i].id,
-            letter: letraMarcada
+            letter: letraMarcada,
+            correct: acertou
         });
     }
 
@@ -114,8 +126,10 @@ form.addEventListener("submit", async (event) => {
     try {
         await submitQuizAnswers(userId, respostas);
         botaoEnviar.textContent = "Respostas enviadas";
-        // Link para voltar ao painel (o dia já avançou)
-        resultado.innerHTML += ` <a href="../user_dashboard/index.html" class="alert-link">Voltar ao painel</a>`;
+        // Próximo passo: o feedback do dia (o dia já avançou)
+        resultado.innerHTML += `<div class="mt-3">
+            <a href="../feedback/index.html" class="btn bg-blue text-white fw-bold">Continuar para o feedback do dia</a>
+        </div>`;
     } catch (error) {
         console.error(error);
         alert("Erro ao salvar as respostas");
