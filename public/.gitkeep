@@ -1,0 +1,2 @@
+# Pasta exigida pelo json-server (ele sempre serve ./public).
+# Sem ela, o servidor quebra em modo producao (Render). Pode ficar vazia.
