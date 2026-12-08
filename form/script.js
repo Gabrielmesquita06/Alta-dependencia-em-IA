@@ -3,7 +3,7 @@ const params = new URLSearchParams(window.location.search);
 const refazendo = params.has("refazer");
 const savedUserId = getUserID();
 if (!refazendo && savedUserId && await checkUserExists(savedUserId)) {
-    window.location.replace("/diagnostic/index.html");
+    window.location.replace("../diagnostic/index.html");
 }
 
 const container = document.getElementById("questions");
@@ -140,7 +140,7 @@ async function enviarHorario() {
             }
         };
         await SubmitForm(dadosFormulario);
-        window.location.replace("/diagnostic/index.html");
+        window.location.replace("../diagnostic/index.html");
     } catch (error) {
         console.error(error);
         alert("Erro ao enviar o formulário");

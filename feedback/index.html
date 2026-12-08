@@ -27,7 +27,9 @@
             <div id="aviso" class="card border-light shadow-sm p-4" hidden></div>
 
             <!-- Corpo: preenchido e exibido pelo script.js -->
-            <form id="FeedbackForm" class="d-flex flex-column gap-4" hidden>
+            <!-- Obs.: não colocar d-flex no <form>: a classe venceria o "hidden" e o formulário apareceria vazio -->
+            <form id="FeedbackForm" hidden>
+            <div class="d-flex flex-column gap-4">
 
                 <!-- Resumo da lição que acabou de ser feita -->
                 <div class="card border-light shadow-sm">
@@ -73,6 +75,7 @@
                 <div class="text-end">
                     <button type="submit" class="btn bg-blue text-white fw-bold px-4">Enviar feedback</button>
                 </div>
+            </div>
             </form>
 
         </div>

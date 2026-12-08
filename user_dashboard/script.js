@@ -81,9 +81,9 @@ function PreencherDashboard() {
                 <a href="../exercises/index.html" class="btn bg-blue text-white fw-bold w-100">Prosseguir para a lição do dia</a>
             </div>`;
         } else {
-            // Já enviou hoje: botão desabilitado e aviso
+            // Já enviou hoje: a próxima lição só amanhã, mas dá para revisar a correção
             listaExercicios.innerHTML += `<div class="col-12">
-                <button class="btn btn-secondary fw-bold w-100" disabled>Lição de hoje concluída. Volte amanhã!</button>
+                <a href="../results/index.html" class="btn btn-outline-light fw-bold w-100">Lição de hoje concluída: ver resultado (próxima amanhã)</a>
             </div>`;
         }
     } else {
@@ -97,8 +97,17 @@ function PreencherDashboard() {
             </div>
         </div>`;
         botaoFeedbackPendente(progress);
+        listaExercicios.innerHTML += `<div class="col-12">
+            <a href="../results/index.html" class="btn btn-outline-light fw-bold w-100">Ver resultado do último dia</a>
+        </div>`;
     }
     barraProgresso.style.width = `${(concluidos / totalDias) * 100}%`;
     barraProgresso.textContent = `${Math.round((concluidos / totalDias) * 100)}%`;
 }
 if (userdata) PreencherDashboard();
+
+// Veio da página de feedback: mostra a confirmação e limpa o "?feedback=enviado" da URL
+if (new URLSearchParams(window.location.search).get("feedback") === "enviado") {
+    document.getElementById("avisoFeedback").hidden = false;
+    history.replaceState(null, "", window.location.pathname);
+}

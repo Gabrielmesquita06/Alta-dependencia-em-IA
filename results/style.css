@@ -1,0 +1,56 @@
+body {
+    background-color: rgb(4, 23, 53);
+}
+
+.bg-blue {
+    background-color: #086bff;
+}
+
+.btn.bg-blue:hover {
+    background-color: #0558d1;
+    color: #fff;
+}
+
+.results-wrapper {
+    max-width: 800px;
+}
+
+/* Caixa com a nota (ex.: 9/12) */
+.resumo-nota {
+    min-width: 120px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background-color: #0b1f3f;
+    color: #fff;
+    font-size: 2.2rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Faixa colorida à esquerda do card: verde = acertou, vermelho = errou */
+.card-acerto {
+    border-left: 6px solid #198754 !important;
+}
+
+.card-erro {
+    border-left: 6px solid #dc3545 !important;
+}
+
+/* Cada alternativa na correção */
+.alternativa {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    color: #212529;
+}
+
+.alternativa.certa {
+    background-color: #d1e7dd;
+    border-color: #198754;
+    font-weight: 600;
+}
+
+.alternativa.errada {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+}

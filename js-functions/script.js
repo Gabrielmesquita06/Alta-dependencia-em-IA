@@ -142,7 +142,8 @@ export function podeFazerHoje(progress) {
 }
 
 // quizAnswers: [{ questionId, letter, correct }, ...]
-// Também guarda o resultado do dia em progress.results: { day, date, hits, total }
+// Também guarda o resultado do dia em progress.results: { day, date, hits, total, answers }
+// (answers = as respostas daquele dia, usadas pela página de resultado)
 export async function submitQuizAnswers(userId, quizAnswers) {
     let userExists = await checkUserExists(userId);
     if (!userExists) {
@@ -154,7 +155,8 @@ export async function submitQuizAnswers(userId, quizAnswers) {
         day: userdata.progress.day,
         date: hoje,
         hits: quizAnswers.filter(r => r.correct).length,
-        total: quizAnswers.length
+        total: quizAnswers.length,
+        answers: quizAnswers
     };
     const objectToUpdate = {
         progress : {
@@ -186,6 +188,13 @@ export async function getFormQuestions(){
 
 export function getUserID(){
     return localStorage.getItem('userId');
+}
+
+// Resultado de um dia específico, ou o último se "dia" não for informado (null se não houver)
+export function getResultadoDoDia(progress, dia = null) {
+    const results = progress.results || [];
+    if (dia === null) return results[results.length - 1] || null;
+    return results.find(r => r.day === dia) || null;
 }
 
 // Último resultado de lição que ainda não recebeu feedback (ou null se não houver)
@@ -249,7 +258,7 @@ export async function getDashboardData(){
     const userexists = savedUserId ? await checkUserExists(savedUserId) : false;
     if (!userexists) {
         // Sem usuário salvo (ou apagado do banco): volta para o formulário
-        window.location.replace("/form/index.html");
+        window.location.replace("../form/index.html");
         return null;
     }
     const userdata = await request(`${users}/${savedUserId}`);
