@@ -1,6 +1,15 @@
-const users = 'http://localhost:3000/users';
-const form = 'http://localhost:3000/Form'
-const exercises = 'http://localhost:3000/exercises'
+// Onde está a API?
+// - No seu computador (Live Server na 5500/5501): o json-server roda à parte, na 3000
+// - Publicado (Render, Railway, túnel...): o json-server entrega site + API
+//   no mesmo endereço, então basta usar o endereço onde a página abriu
+const rodandoLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const API = rodandoLocal ? "http://localhost:3000" : location.origin;
+
+const users = `${API}/users`;
+// Obs.: as coleções NÃO podem ter o nome de uma pasta do site (form/, exercises/...),
+// senão, com o json-server servindo o site (-s .), a pasta "tapa" a rota da API.
+const form = `${API}/form_questions`;
+const exercises = `${API}/exercise_bank`;
 //Requisição de fetch universal criada
 async function request (url, metodo = "GET", objectpost) {
     const response = await fetch(url, 

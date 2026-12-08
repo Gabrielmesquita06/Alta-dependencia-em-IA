@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "api": "json-server database/db.json --port 3000"
+    "api": "json-server database/db.json --port 3000",
+    "start": "json-server database/db.json -s . --host 0.0.0.0 --port ${PORT:-3000}"
   },
   "dependencies": {
     "json-server": "^1.0.0-beta.15"

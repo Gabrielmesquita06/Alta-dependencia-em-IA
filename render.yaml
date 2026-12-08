@@ -1,0 +1,16 @@
+# Configuração do Render (Blueprint): um serviço web que roda o json-server
+# entregando o site (-s .) e a API no mesmo endereço. Veja "npm start" no package.json.
+# Plano grátis: o servidor dorme após ~15 min sem uso e, ao reiniciar,
+# o db.json volta ao conteúdo do repositório (usuários criados no site somem).
+services:
+  - type: web
+    name: usemind
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

@@ -90,6 +90,7 @@ form.addEventListener("submit", async (event) => {
         // Salva as respostas e o resultado do dia (e avança o dia do usuário)
         await submitQuizAnswers(userId, respostas);
         window.location.replace(paginaResultado);
+
     } catch (error) {
         console.error(error);
         alert("Erro ao salvar as respostas");
