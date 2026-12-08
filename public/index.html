@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Use Mind</title>
+    <!--
+        Página da raiz "/" quando o json-server serve o site (npm start / Render).
+        O json-server sempre serve ./public, então este arquivo substitui a página
+        padrão dele e só redireciona para a landing page do projeto.
+    -->
+    <meta http-equiv="refresh" content="0; url=/main/index.html">
+    <script>window.location.replace("/main/index.html");</script>
+</head>
+<body>
+    <a href="/main/index.html">Entrar no Use Mind</a>
+</body>
+</html>
