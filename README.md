@@ -173,6 +173,16 @@ O grupo adotou o framework Scrum para a organização do trabalho: Gabriel Mesqu
 
 ---
 
-## 6. Referências Bibliográficas
+## 6. Solução implementada
+
+O UseMind foi construído com HTML, CSS e JavaScript puro, usando o json-server como API e banco de dados em arquivo, e está publicado no Render.
+
+- **Fluxo:** landing page, formulário de diagnóstico, resultado com o nível (Crítico, Atenção ou Uso correto), rotina, lição do dia, resultado da lição e feedback diário, com um painel de acompanhamento.
+- **Como rodar:** `npm install` e `npm start`, depois abra `http://localhost:3000`.
+- **Documentação técnica completa** (estrutura, regras de negócio, dados, API e deploy): [docs/DOCUMENTACAO_TECNICA.md](docs/DOCUMENTACAO_TECNICA.md).
+
+---
+
+## 7. Referências Bibliográficas
 
 - CNN Brasil. *Atrofia cognitiva causada por IA: quais os riscos e como evitar*. Disponível em: https://www.cnnbrasil.com.br/saude/atrofia-cognitiva-causada-por-ia-quais-os-riscos-e-como-evitar/
